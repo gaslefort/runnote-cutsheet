@@ -5,6 +5,7 @@ from flask import Flask, render_template
 
 import db
 from routes.main import bp as main_bp
+from routes.notes import bp as notes_bp
 
 
 def create_app(test_config=None):
@@ -34,6 +35,7 @@ def create_app(test_config=None):
 
     # Groupes de routes (un « blueprint » par module)
     app.register_blueprint(main_bp)
+    app.register_blueprint(notes_bp)
 
     # Pages d'erreur claires
     @app.errorhandler(404)

@@ -6,3 +6,8 @@ body {
 footer {
   margin-top: 2rem;
 }
+
+/* Conserve les retours à la ligne dans le contenu des fiches de route */
+.note-content {
+  white-space: pre-wrap;
+}

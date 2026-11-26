@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ cancel_url }}" class="btn btn-sm btn-outline-secondary">
+    &larr; Retour
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <form method="post">
+      <div class="mb-3">
+        <label for="title" class="form-label">Titre <span class="text-danger">*</span></label>
+        <input type="text" id="title" name="title" class="form-control"
+               placeholder="Ex. : Route Any% — Chapitre 1"
+               value="{{ form_data.title }}">
+        <div class="form-text">Champ obligatoire.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="category" class="form-label">Catégorie</label>
+        <input type="text" id="category" name="category" class="form-control"
+               placeholder="Ex. : Any%, 100%, Stratégie"
+               value="{{ form_data.category }}">
+      </div>
+
+      <div class="mb-3">
+        <label for="tags" class="form-label">Tags</label>
+        <input type="text" id="tags" name="tags" class="form-control"
+               placeholder="Ex. : craft, boss, raccourci"
+               value="{{ form_data.tags }}">
+        <div class="form-text">
+          Sépare les tags par des virgules (ils sont enregistrés en minuscules, sans doublons).
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="content" class="form-label">Contenu</label>
+        <textarea id="content" name="content" rows="8" class="form-control"
+                  placeholder="Étapes de la route, priorités de craft, remarques...">{{ form_data.content }}</textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
