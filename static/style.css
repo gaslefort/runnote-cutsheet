@@ -1,0 +1,8 @@
+/* Styles personnalisés (Bootstrap fournit déjà l'essentiel) */
+body {
+  background-color: #f8f9fa;
+}
+
+footer {
+  margin-top: 2rem;
+}

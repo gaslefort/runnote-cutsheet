@@ -1,0 +1,15 @@
+# Environnement virtuel Python
+venv/
+.venv/
+
+# Fichiers générés par Python et pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Base de données locale (propre à chaque machine)
+instance/
+*.db
+
+# Secrets
+.env

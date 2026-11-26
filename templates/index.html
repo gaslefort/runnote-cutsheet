@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">RunNote &amp; CutSheet</h1>
+<p class="lead">
+  Tes notes de route, ton journal de runs et tes marqueurs de montage,
+  au même endroit.
+</p>
+
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <h2 class="h5 card-title">Fiches de route</h2>
+        <p class="display-6 mb-0">{{ stats.notes }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <h2 class="h5 card-title">Runs</h2>
+        <p class="display-6 mb-0">{{ stats.runs }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <h2 class="h5 card-title">Marqueurs de montage</h2>
+        <p class="display-6 mb-0">{{ stats.markers }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
