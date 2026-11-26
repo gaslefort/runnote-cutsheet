@@ -175,7 +175,10 @@ def test_changement_rapide_statut_marqueur(client, conn):  # EM-05
         follow_redirects=True,
     )
     assert "Le statut demandé est invalide." in invalide.get_data(as_text=True)
-    assert conn.execute("SELECT status FROM markers WHERE id = ?", (marker_id,)).fetchone()["status"] == "FAIT"
+    statut_actuel = conn.execute(
+        "SELECT status FROM markers WHERE id = ?", (marker_id,)
+    ).fetchone()["status"]
+    assert statut_actuel == "FAIT"
 
 
 def test_supprimer_marqueur_en_post_et_refus_en_get(client, conn):  # EM-04, RG-08
@@ -241,7 +244,9 @@ def test_filtrer_marqueurs_par_projet_statut_et_type(client):  # EM-06
     assert "Desc M3" in par_statut
     assert "Desc M1" not in par_statut
 
-    combine = client.get("/markers?project=Projet+A&type=VOIX_OFF&status=FAIT").get_data(as_text=True)
+    combine = client.get(
+        "/markers?project=Projet+A&type=VOIX_OFF&status=FAIT"
+    ).get_data(as_text=True)
     assert "Desc M2" in combine
     assert "Desc M1" not in combine
     assert "Desc M3" not in combine

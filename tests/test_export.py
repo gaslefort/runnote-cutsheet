@@ -96,7 +96,13 @@ def test_export_markers_json(client, conn):  # EX-02
 def test_export_runs_json(client):  # EX-04
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-26", "category": "100%", "time": "42:10.500", "status": "PB", "notes": "Solide"},
+        data={
+            "run_date": "2026-11-26",
+            "category": "100%",
+            "time": "42:10.500",
+            "status": "PB",
+            "notes": "Solide",
+        },
     )
 
     reponse = client.get("/export/runs.json")
@@ -112,7 +118,12 @@ def test_export_runs_json(client):  # EX-04
 def test_export_markdown(client):  # EX-03
     client.post(
         "/notes/new",
-        data={"title": "Fiche Finale", "category": "Any%", "tags": "fin", "content": "Dernier boss"},
+        data={
+            "title": "Fiche Finale",
+            "category": "Any%",
+            "tags": "fin",
+            "content": "Dernier boss",
+        },
     )
     client.post(
         "/runs/new",

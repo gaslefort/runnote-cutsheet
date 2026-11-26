@@ -65,7 +65,12 @@ def test_creer_run_invalide_refuse_et_conserve_saisies(client, conn):  # RG-02, 
 def test_liste_runs_triee_plus_recente_en_premier(client):  # SR-02
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-20", "category": "Any%", "time": "15:00", "status": "A_ANALYSER"},
+        data={
+            "run_date": "2026-11-20",
+            "category": "Any%",
+            "time": "15:00",
+            "status": "A_ANALYSER",
+        },
     )
     client.post(
         "/runs/new",
@@ -78,7 +83,12 @@ def test_liste_runs_triee_plus_recente_en_premier(client):  # SR-02
 def test_modifier_run(client, conn):  # SR-03
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-25", "category": "Any%", "time": "14:00", "status": "A_ANALYSER"},
+        data={
+            "run_date": "2026-11-25",
+            "category": "Any%",
+            "time": "14:00",
+            "status": "A_ANALYSER",
+        },
     )
     run_id = conn.execute("SELECT id FROM runs").fetchone()["id"]
 
@@ -127,7 +137,12 @@ def test_statistiques_meilleur_temps_hors_reset_et_repartition(client):  # SR-05
     )
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-25", "category": "Any%", "time": "12:30", "status": "A_ANALYSER"},
+        data={
+            "run_date": "2026-11-25",
+            "category": "Any%",
+            "time": "12:30",
+            "status": "A_ANALYSER",
+        },
     )
     client.post(
         "/runs/new",
@@ -151,15 +166,33 @@ def test_statistiques_meilleur_temps_hors_reset_et_repartition(client):  # SR-05
 def test_filtrer_runs_par_statut_et_categorie(client):  # SR-06
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-25", "category": "Any%", "time": "11:00", "status": "PB", "notes": "Run A"},
+        data={
+            "run_date": "2026-11-25",
+            "category": "Any%",
+            "time": "11:00",
+            "status": "PB",
+            "notes": "Run A",
+        },
     )
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-25", "category": "Any%", "time": "04:00", "status": "RESET", "notes": "Run B"},
+        data={
+            "run_date": "2026-11-25",
+            "category": "Any%",
+            "time": "04:00",
+            "status": "RESET",
+            "notes": "Run B",
+        },
     )
     client.post(
         "/runs/new",
-        data={"run_date": "2026-11-26", "category": "100%", "time": "40:00", "status": "PB", "notes": "Run C"},
+        data={
+            "run_date": "2026-11-26",
+            "category": "100%",
+            "time": "40:00",
+            "status": "PB",
+            "notes": "Run C",
+        },
     )
 
     par_statut = client.get("/runs?status=RESET").get_data(as_text=True)
