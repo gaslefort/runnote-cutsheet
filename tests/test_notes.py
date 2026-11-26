@@ -196,3 +196,89 @@ def test_echappement_xss_dans_fiche(client):
 def test_menu_fiches_active(client):  # GN-01
     accueil = client.get("/").get_data(as_text=True)
     assert 'href="/notes"' in accueil
+
+
+def test_ajouter_et_retirer_tags_sur_fiche_existante(client, conn):  # RN-07, RG-10, RG-11
+    fiche_id = conn.execute(
+        "INSERT INTO route_notes (title, created_at, updated_at) VALUES (?, ?, ?)",
+        ("Fiche Tags", "2026-01-01 00:00:00", "2026-01-01 00:00:00"),
+    ).lastrowid
+    conn.commit()
+
+    # Ajout rapide de deux tags (avec majuscules et doublon)
+    ajout = client.post(
+        f"/notes/{fiche_id}/tags/add",
+        data={"tags": "Skip, Craft, skip"},
+        follow_redirects=True,
+    )
+    assert ajout.status_code == 200
+    texte = ajout.get_data(as_text=True)
+    assert "Tag(s) ajouté(s)." in texte
+    assert "skip" in texte
+    assert "craft" in texte
+
+    # updated_at a bien été mis à jour
+    updated = conn.execute(
+        "SELECT updated_at FROM route_notes WHERE id = ?", (fiche_id,)
+    ).fetchone()["updated_at"]
+    assert updated != "2026-01-01 00:00:00"
+
+    # Retrait d'un seul tag
+    retrait = client.post(
+        f"/notes/{fiche_id}/tags/remove",
+        data={"tag": "skip"},
+        follow_redirects=True,
+    )
+    assert retrait.status_code == 200
+    assert "Tag « skip » retiré." in retrait.get_data(as_text=True)
+
+    restants = [
+        r["name"]
+        for r in conn.execute(
+            "SELECT t.name FROM route_note_tags rnt "
+            "JOIN tags t ON t.id = rnt.tag_id "
+            "WHERE rnt.route_note_id = ?",
+            (fiche_id,),
+        ).fetchall()
+    ]
+    assert restants == ["craft"]
+
+    # Ajout vide -> message d'avertissement, aucune erreur
+    vide = client.post(
+        f"/notes/{fiche_id}/tags/add", data={"tags": "   "}, follow_redirects=True
+    )
+    assert vide.status_code == 200
+    assert "Saisis au moins un tag" in vide.get_data(as_text=True)
+
+
+def test_filtrer_fiches_par_categorie_et_tag(client):  # RN-08
+    client.post(
+        "/notes/new",
+        data={"title": "Route Chapitre 1", "category": "Any%", "tags": "craft, debut"},
+    )
+    client.post(
+        "/notes/new",
+        data={"title": "Route Bonus", "category": "100%", "tags": "craft, secret"},
+    )
+    client.post(
+        "/notes/new",
+        data={"title": "Boss Final", "category": "Any%", "tags": "boss"},
+    )
+
+    # Filtre par catégorie
+    par_cat = client.get("/notes?category=Any%25").get_data(as_text=True)
+    assert "Route Chapitre 1" in par_cat
+    assert "Boss Final" in par_cat
+    assert "Route Bonus" not in par_cat
+
+    # Filtre par tag
+    par_tag = client.get("/notes?tag=craft").get_data(as_text=True)
+    assert "Route Chapitre 1" in par_tag
+    assert "Route Bonus" in par_tag
+    assert "Boss Final" not in par_tag
+
+    # Filtre combiné catégorie + tag
+    combine = client.get("/notes?category=Any%25&tag=craft").get_data(as_text=True)
+    assert "Route Chapitre 1" in combine
+    assert "Route Bonus" not in combine
+    assert "Boss Final" not in combine

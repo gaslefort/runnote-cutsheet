@@ -64,10 +64,8 @@ def get_tags_by_note(base, note_ids):
     return tags_by_note
 
 
-def sync_note_tags(base, note_id, tag_names):
-    """Met à jour les tags associés à une fiche dans la table de liaison."""
-    # On remplace les anciens liens de cette fiche par les nouveaux
-    base.execute("DELETE FROM route_note_tags WHERE route_note_id = ?", (note_id,))
+def link_tags_to_note(base, note_id, tag_names):
+    """Crée les tags manquants puis les associe à la fiche donnée."""
     for tag_name in tag_names:
         # INSERT OR IGNORE évite une erreur si le tag existe déjà (RG-10)
         base.execute("INSERT OR IGNORE INTO tags (name) VALUES (?)", (tag_name,))
@@ -78,6 +76,12 @@ def sync_note_tags(base, note_id, tag_names):
             "INSERT OR IGNORE INTO route_note_tags (route_note_id, tag_id) VALUES (?, ?)",
             (note_id, tag_row["id"]),
         )
+
+
+def sync_note_tags(base, note_id, tag_names):
+    """Remplace les tags associés à une fiche dans la table de liaison."""
+    base.execute("DELETE FROM route_note_tags WHERE route_note_id = ?", (note_id,))
+    link_tags_to_note(base, note_id, tag_names)
 
 
 def _read_note_form(form):
@@ -92,25 +96,61 @@ def _read_note_form(form):
 
 @bp.route("/notes")
 def list_notes():
-    """Affiche la liste des fiches de route, avec recherche éventuelle par mot-clé."""
+    """Affiche la liste des fiches avec recherche (?q=) et filtres (?category=, ?tag=)."""
     base = get_db()
     query = request.args.get("q", "").strip()
+    selected_category = request.args.get("category", "").strip()
+    selected_tag = request.args.get("tag", "").strip().lower()
+
+    # Construction progressive de la requête SQL paramétrée (sans interpolation)
+    sql = (
+        "SELECT DISTINCT rn.id, rn.title, rn.category, rn.content, "
+        "rn.created_at, rn.updated_at "
+        "FROM route_notes rn"
+    )
+    conditions = []
+    params = []
+
+    if selected_tag:
+        sql += (
+            " JOIN route_note_tags rnt ON rnt.route_note_id = rn.id"
+            " JOIN tags t ON t.id = rnt.tag_id"
+        )
+        conditions.append("t.name = ?")
+        params.append(selected_tag)
+
+    if selected_category:
+        conditions.append("rn.category = ?")
+        params.append(selected_category)
 
     if query:
         pattern = f"%{query}%"
-        notes = base.execute(
-            "SELECT id, title, category, content, created_at, updated_at "
-            "FROM route_notes "
-            "WHERE title LIKE ? OR COALESCE(content, '') LIKE ? "
-            "ORDER BY updated_at DESC, id DESC",
-            (pattern, pattern),
+        conditions.append("(rn.title LIKE ? OR COALESCE(rn.content, '') LIKE ?)")
+        params.extend([pattern, pattern])
+
+    if conditions:
+        sql += " WHERE " + " AND ".join(conditions)
+
+    sql += " ORDER BY rn.updated_at DESC, rn.id DESC"
+    notes = base.execute(sql, params).fetchall()
+
+    # Listes pour alimenter les menus déroulants de filtre (RN-08)
+    categories = [
+        row["category"]
+        for row in base.execute(
+            "SELECT DISTINCT category FROM route_notes "
+            "WHERE category IS NOT NULL AND trim(category) != '' "
+            "ORDER BY category"
         ).fetchall()
-    else:
-        notes = base.execute(
-            "SELECT id, title, category, content, created_at, updated_at "
-            "FROM route_notes "
-            "ORDER BY updated_at DESC, id DESC"
+    ]
+    available_tags = [
+        row["name"]
+        for row in base.execute(
+            "SELECT DISTINCT t.name FROM tags t "
+            "JOIN route_note_tags rnt ON rnt.tag_id = t.id "
+            "ORDER BY t.name"
         ).fetchall()
+    ]
 
     note_ids = [note["id"] for note in notes]
     tags_by_note = get_tags_by_note(base, note_ids)
@@ -120,6 +160,10 @@ def list_notes():
         notes=notes,
         tags_by_note=tags_by_note,
         query=query,
+        categories=categories,
+        available_tags=available_tags,
+        selected_category=selected_category,
+        selected_tag=selected_tag,
     )
 
 
@@ -229,3 +273,48 @@ def delete_note(note_id):
     base.commit()
     flash(f"Fiche « {note['title']} » supprimée.", "success")
     return redirect(url_for("notes.list_notes"))
+
+
+@bp.route("/notes/<int:note_id>/tags/add", methods=["POST"])
+def add_note_tags(note_id):
+    """Ajoute un ou plusieurs tags à une fiche existante (RN-07, RG-10, RG-11)."""
+    base = get_db()
+    get_note_or_404(base, note_id)
+    tag_names = parse_tags(request.form.get("tags", ""))
+
+    if not tag_names:
+        flash("Saisis au moins un tag à ajouter.", "warning")
+        return redirect(url_for("notes.note_detail", note_id=note_id))
+
+    link_tags_to_note(base, note_id, tag_names)
+    base.execute(
+        "UPDATE route_notes SET updated_at = datetime('now') WHERE id = ?",
+        (note_id,),
+    )
+    base.commit()
+    flash("Tag(s) ajouté(s).", "success")
+    return redirect(url_for("notes.note_detail", note_id=note_id))
+
+
+@bp.route("/notes/<int:note_id>/tags/remove", methods=["POST"])
+def remove_note_tag(note_id):
+    """Retire un tag d'une fiche existante sans supprimer le tag global (RN-07, RG-11)."""
+    base = get_db()
+    get_note_or_404(base, note_id)
+    tag_name = request.form.get("tag", "").strip().lower()
+
+    if tag_name:
+        base.execute(
+            "DELETE FROM route_note_tags "
+            "WHERE route_note_id = ? "
+            "AND tag_id = (SELECT id FROM tags WHERE name = ?)",
+            (note_id, tag_name),
+        )
+        base.execute(
+            "UPDATE route_notes SET updated_at = datetime('now') WHERE id = ?",
+            (note_id,),
+        )
+        base.commit()
+        flash(f"Tag « {tag_name} » retiré.", "success")
+
+    return redirect(url_for("notes.note_detail", note_id=note_id))

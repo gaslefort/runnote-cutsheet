@@ -8,26 +8,48 @@
   <a href="{{ url_for('notes.create_note') }}" class="btn btn-primary">+ Nouvelle fiche</a>
 </div>
 
-<!-- Formulaire de recherche par mot-clé (RN-06) -->
-<form method="get" action="{{ url_for('notes.list_notes') }}" class="row g-2 mb-4">
-  <div class="col-sm-8 col-md-6">
-    <label for="q" class="visually-hidden">Rechercher une fiche</label>
+<!-- Formulaire de recherche et filtres par catégorie et tag (RN-06, RN-08) -->
+<form method="get" action="{{ url_for('notes.list_notes') }}" class="row g-2 align-items-end mb-4">
+  <div class="col-md-5">
+    <label for="q" class="form-label small text-muted mb-1">Mot-clé</label>
     <input type="text" id="q" name="q" class="form-control"
            placeholder="Rechercher dans le titre ou le contenu..."
            value="{{ query }}">
   </div>
-  <div class="col-auto">
-    <button type="submit" class="btn btn-outline-primary">Rechercher</button>
-    {% if query %}
+  <div class="col-sm-6 col-md-3">
+    <label for="category" class="form-label small text-muted mb-1">Catégorie</label>
+    <select id="category" name="category" class="form-select">
+      <option value="">Toutes les catégories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>
+          {{ cat }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-6 col-md-2">
+    <label for="tag" class="form-label small text-muted mb-1">Tag</label>
+    <select id="tag" name="tag" class="form-select">
+      <option value="">Tous les tags</option>
+      {% for tag in available_tags %}
+        <option value="{{ tag }}" {% if tag == selected_tag %}selected{% endif %}>
+          {{ tag }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button type="submit" class="btn btn-outline-primary flex-grow-1">Filtrer</button>
+    {% if query or selected_category or selected_tag %}
       <a href="{{ url_for('notes.list_notes') }}" class="btn btn-outline-secondary">Réinitialiser</a>
     {% endif %}
   </div>
 </form>
 
 {% if not notes %}
-  {% if query %}
+  {% if query or selected_category or selected_tag %}
     <div class="alert alert-info">
-      Aucune fiche ne correspond à votre recherche « {{ query }} ».
+      Aucune fiche ne correspond à votre recherche ou aux filtres sélectionnés.
     </div>
   {% else %}
     <div class="alert alert-info">
@@ -55,12 +77,24 @@
                 {{ note['title'] }}
               </a>
             </td>
-            <td>{{ note['category'] or '—' }}</td>
+            <td>
+              {% if note['category'] %}
+                <a href="{{ url_for('notes.list_notes', category=note['category']) }}"
+                   class="text-decoration-none">
+                  {{ note['category'] }}
+                </a>
+              {% else %}
+                —
+              {% endif %}
+            </td>
             <td>
               {% set note_tags = tags_by_note.get(note['id'], []) %}
               {% if note_tags %}
                 {% for tag in note_tags %}
-                  <span class="badge text-bg-secondary me-1">{{ tag }}</span>
+                  <a href="{{ url_for('notes.list_notes', tag=tag) }}"
+                     class="badge text-bg-secondary text-decoration-none me-1">
+                    {{ tag }}
+                  </a>
                 {% endfor %}
               {% else %}
                 <span class="text-muted">—</span>
