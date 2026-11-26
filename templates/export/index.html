@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Export : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Export des données</h1>
+<p class="text-muted mb-4">
+  Télécharge tes données dans un fichier JSON ou Markdown pour les sauvegarder
+  ou les réutiliser en dehors de l'application.
+</p>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h2 class="h5 card-title">Fiches de route (JSON)</h2>
+          <p class="card-text text-muted small">
+            Exporte toutes tes fiches de route avec leur catégorie, contenu et tags
+            ({{ counts.notes }} fiche{{ 's' if counts.notes != 1 else '' }}).
+          </p>
+        </div>
+        <div>
+          <a href="{{ url_for('export.export_notes_json') }}" class="btn btn-primary">
+            Télécharger route_notes.json
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h2 class="h5 card-title">Marqueurs de montage (JSON)</h2>
+          <p class="card-text text-muted small">
+            Exporte tous tes marqueurs triés par projet vidéo et par timecode
+            ({{ counts.markers }} marqueur{{ 's' if counts.markers != 1 else '' }}).
+          </p>
+        </div>
+        <div>
+          <a href="{{ url_for('export.export_markers_json') }}" class="btn btn-primary">
+            Télécharger edit_markers.json
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h2 class="h5 card-title">Document complet (Markdown)</h2>
+          <p class="card-text text-muted small">
+            Regroupe fiches de route, marqueurs de montage et journal de runs dans
+            un fichier <code>.md</code> lisible partout.
+          </p>
+        </div>
+        <div>
+          <a href="{{ url_for('export.export_markdown') }}" class="btn btn-outline-primary">
+            Télécharger runnote_cutsheet.md
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h2 class="h5 card-title">Journal de runs (JSON)</h2>
+          <p class="card-text text-muted small">
+            Exporte l'historique complet de tes runs avec durées et statuts
+            ({{ counts.runs }} run{{ 's' if counts.runs != 1 else '' }}).
+          </p>
+        </div>
+        <div>
+          <a href="{{ url_for('export.export_runs_json') }}" class="btn btn-outline-primary">
+            Télécharger session_runs.json
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

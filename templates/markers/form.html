@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('markers.list_markers') }}" class="btn btn-sm btn-outline-secondary">
+    &larr; Retour aux marqueurs
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <form method="post">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="video_project" class="form-label">
+            Projet vidéo <span class="text-danger">*</span>
+          </label>
+          <input type="text" id="video_project" name="video_project" class="form-control"
+                 placeholder="Ex. : Vidéo PB Any% Novembre"
+                 value="{{ form_data.video_project }}">
+          <div class="form-text">Nom de la vidéo à monter (obligatoire).</div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="run_id" class="form-label">Run associée (facultatif)</label>
+          <select id="run_id" name="run_id" class="form-select">
+            <option value="">Aucune run associée</option>
+            {% for choice in run_choices %}
+              <option value="{{ choice.id }}"
+                      {% if choice.id == form_data.run_id %}selected{% endif %}>
+                {{ choice.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="timecode" class="form-label">
+            Timecode <span class="text-danger">*</span>
+          </label>
+          <input type="text" id="timecode" name="timecode" class="form-control"
+                 placeholder="Ex. : 01:25 ou 1:02:10.500"
+                 value="{{ form_data.timecode }}">
+          <div class="form-text">Format mm:ss ou h:mm:ss.</div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="marker_type" class="form-label">
+            Type <span class="text-danger">*</span>
+          </label>
+          <select id="marker_type" name="marker_type" class="form-select">
+            {% for code, label in marker_types.items() %}
+              <option value="{{ code }}"
+                      {% if code == form_data.marker_type %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="status" class="form-label">
+            Statut <span class="text-danger">*</span>
+          </label>
+          <select id="status" name="status" class="form-select">
+            {% for code, label in marker_statuses.items() %}
+              <option value="{{ code }}"
+                      {% if code == form_data.status %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="description" rows="4" class="form-control"
+                  placeholder="Effet à appliquer, texte de voix off, coupe à faire...">{{ form_data.description }}</textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{{ url_for('markers.list_markers') }}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -4,7 +4,9 @@ import os
 from flask import Flask, render_template
 
 import db
+from routes.export import bp as export_bp
 from routes.main import bp as main_bp
+from routes.markers import bp as markers_bp
 from routes.notes import bp as notes_bp
 from routes.runs import bp as runs_bp
 
@@ -38,6 +40,8 @@ def create_app(test_config=None):
     app.register_blueprint(main_bp)
     app.register_blueprint(notes_bp)
     app.register_blueprint(runs_bp)
+    app.register_blueprint(markers_bp)
+    app.register_blueprint(export_bp)
 
     # Pages d'erreur claires
     @app.errorhandler(404)

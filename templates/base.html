@@ -32,9 +32,14 @@
             <a class="nav-link {% if request.blueprint == 'runs' %}active{% endif %}"
                href="{{ url_for('runs.list_runs') }}">Runs</a>
           </li>
-          <!-- Ces liens seront activés au fur et à mesure du développement -->
-          <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Marqueurs</a></li>
-          <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Export</a></li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.blueprint == 'markers' %}active{% endif %}"
+               href="{{ url_for('markers.list_markers') }}">Marqueurs</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.blueprint == 'export' %}active{% endif %}"
+               href="{{ url_for('export.export_home') }}">Export</a>
+          </li>
         </ul>
       </div>
     </div>

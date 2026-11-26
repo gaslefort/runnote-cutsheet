@@ -7,6 +7,20 @@ RUN_STATUSES = {
     "A_ANALYSER": "À analyser",
 }
 
+# Types et statuts des marqueurs de montage (EM-01 à EM-06, RG-05)
+MARKER_TYPES = {
+    "CLIP": "Clip",
+    "EFFET": "Effet",
+    "TRANSITION": "Transition",
+    "VOIX_OFF": "Voix off",
+}
+
+MARKER_STATUSES = {
+    "A_FAIRE": "À faire",
+    "EN_COURS": "En cours",
+    "FAIT": "Fait",
+}
+
 
 def parse_duration(texte):
     """Convertit un texte de durée (mm:ss ou h:mm:ss, ms optionnelles) en millisecondes.
