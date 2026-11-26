@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('runs.list_runs') }}" class="btn btn-sm btn-outline-secondary">
+    &larr; Retour au journal de runs
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h1 class="h3 mb-4">{{ page_title }}</h1>
+
+    <form method="post">
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label for="run_date" class="form-label">Date <span class="text-danger">*</span></label>
+          <input type="date" id="run_date" name="run_date" class="form-control"
+                 value="{{ form_data.run_date }}">
+          <div class="form-text">Par défaut : date du jour.</div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="category" class="form-label">Catégorie / Mode <span class="text-danger">*</span></label>
+          <input type="text" id="category" name="category" class="form-control"
+                 placeholder="Ex. : Any%, 100%, Glitchless"
+                 value="{{ form_data.category }}">
+        </div>
+
+        <div class="col-md-4">
+          <label for="time" class="form-label">Temps final ou split clé <span class="text-danger">*</span></label>
+          <input type="text" id="time" name="time" class="form-control"
+                 placeholder="Ex. : 12:34 ou 1:05:20.500"
+                 value="{{ form_data.time }}">
+          <div class="form-text">Format mm:ss ou h:mm:ss (millisecondes optionnelles).</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="status" class="form-label">Statut <span class="text-danger">*</span></label>
+        <select id="status" name="status" class="form-select">
+          {% for code, label in statuses.items() %}
+            <option value="{{ code }}" {% if code == form_data.status %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label for="notes" class="form-label">Notes rapides</label>
+        <textarea id="notes" name="notes" rows="4" class="form-control"
+                  placeholder="Remarques sur la run, erreurs à corriger, bon split...">{{ form_data.notes }}</textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{{ url_for('runs.list_runs') }}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

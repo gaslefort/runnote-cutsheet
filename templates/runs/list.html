@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Journal de runs : RunNote & CutSheet{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="mb-0">Journal de runs</h1>
+  <a href="{{ url_for('runs.create_run') }}" class="btn btn-primary">+ Nouvelle run</a>
+</div>
+
+<!-- Statistiques globales du journal (SR-05, RG-04) -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card h-100">
+      <div class="card-body text-center d-flex flex-column justify-content-center">
+        <h2 class="h6 text-muted text-uppercase mb-2">Total de runs</h2>
+        <p class="display-6 mb-0">{{ stats.total_runs }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Répartition par statut</h2>
+        <ul class="list-unstyled mb-0">
+          {% for item in stats.repartition %}
+            <li class="d-flex justify-content-between align-items-center mb-1">
+              <span>{{ item.label }}</span>
+              <span class="fw-semibold">{{ item.count }} ({{ item.percent }} %)</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Meilleur temps par catégorie (hors Reset)</h2>
+        {% if stats.best_times %}
+          <ul class="list-unstyled mb-0">
+            {% for item in stats.best_times %}
+              <li class="d-flex justify-content-between align-items-center mb-1">
+                <span>{{ item.category }}</span>
+                <span class="badge text-bg-success fs-6">{{ item.time_formatted }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% elif stats.total_runs > 0 %}
+          <p class="text-muted small mb-0">
+            Aucun meilleur temps validé (toutes les runs sont en statut « Reset »).
+          </p>
+        {% else %}
+          <p class="text-muted small mb-0">Aucune donnée pour le moment.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtres par statut et par catégorie (SR-06) -->
+<form method="get" action="{{ url_for('runs.list_runs') }}" class="row g-2 align-items-end mb-4">
+  <div class="col-sm-5 col-md-4">
+    <label for="status" class="form-label small text-muted mb-1">Statut</label>
+    <select id="status" name="status" class="form-select">
+      <option value="">Tous les statuts</option>
+      {% for code, label in statuses.items() %}
+        <option value="{{ code }}" {% if code == selected_status %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-5 col-md-4">
+    <label for="category" class="form-label small text-muted mb-1">Catégorie</label>
+    <select id="category" name="category" class="form-select">
+      <option value="">Toutes les catégories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>
+          {{ cat }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-2 col-md-4 d-flex gap-2">
+    <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+    {% if selected_status or selected_category %}
+      <a href="{{ url_for('runs.list_runs') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if not runs %}
+  {% if selected_status or selected_category %}
+    <div class="alert alert-info">
+      Aucune run ne correspond aux filtres sélectionnés.
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      Aucune run enregistrée pour le moment. Clique sur « Nouvelle run » pour commencer.
+    </div>
+  {% endif %}
+{% else %}
+  <div class="table-responsive bg-white border rounded">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Catégorie</th>
+          <th>Temps</th>
+          <th>Statut</th>
+          <th>Notes rapides</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+          <tr>
+            <td class="text-nowrap">{{ run.run_date }}</td>
+            <td class="fw-semibold">{{ run.category }}</td>
+            <td class="font-monospace">{{ run.time_formatted }}</td>
+            <td>
+              {% if run.status == 'PB' %}
+                <span class="badge text-bg-success">{{ run.status_label }}</span>
+              {% elif run.status == 'RESET' %}
+                <span class="badge text-bg-secondary">{{ run.status_label }}</span>
+              {% else %}
+                <span class="badge text-bg-warning">{{ run.status_label }}</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ run.notes or '—' }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('runs.edit_run', run_id=run.id) }}"
+                 class="btn btn-sm btn-outline-secondary">Modifier</a>
+              <form method="post"
+                    action="{{ url_for('runs.delete_run', run_id=run.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Confirmer la suppression de cette run ?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}
