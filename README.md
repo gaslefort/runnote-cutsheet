@@ -5,6 +5,8 @@ elle regroupe au même endroit les notes de route, le journal de runs et les mar
 
 Projet individuel, L2-CS, ISI (Université Tunis El Manar), année universitaire 2026/2027.
 
+- **Démonstration en ligne (PythonAnywhere)** : https://gaslefort.pythonanywhere.com (données fictives)
+
 ## Fonctionnalités réalisées
 
 | Module | Contenu | État |
